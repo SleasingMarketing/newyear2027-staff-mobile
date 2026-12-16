@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แคตตาล็อกมือถือ Android</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Kanit,sans-serif;color:#4a4a4a;background:#fff;line-height:1.3}
+.wrap{max-width:1080px;margin:0 auto;padding:12px}
+.bar{position:sticky;top:8px;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#1f4694;border-radius:99px;padding:5px 14px;color:#fff}
+.bar span{border:1.5px solid #fff;border-radius:99px;padding:0 10px;font-size:14px}
+.bar .vat{background:#78b82a;border-color:#78b82a;padding:0 22px}
+.bar input{margin-left:auto;width:130px;border:1.5px solid #fff;border-radius:99px;background:transparent;color:#fff;font:14px Kanit,sans-serif;text-align:center;padding:2px 8px}
+.bar input::placeholder{color:#cbd5ee}
+#status{text-align:center;padding:40px 0}
+.card{container-type:inline-size;background:#e6e6e6;border-radius:36px;margin-top:14px}
+.in{display:grid;grid-template-columns:19% 1fr;gap:3cqw;padding:2.6cqw 3.5cqw}
+.ph img,.ph .no{width:100%;aspect-ratio:3/4;object-fit:contain}
+.ph .no{display:grid;place-items:center;font-size:12px;color:#888}
+.colors{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.colors span{display:flex;align-items:center;gap:4px;background:#fff;border-radius:6px;padding:1px 6px;font-size:max(9px,.9cqw)}
+.colors i{width:1.1em;height:1.1em;border-radius:50%}
+h2{margin:0 0 .6cqw;font-weight:400;font-size:max(16px,3.8cqw)}
+h2 small{font-size:.65em;font-weight:300}
+table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #555;border-radius:1.8cqw;overflow:hidden;text-align:center}
+th{background:#555;color:#fff;font-weight:400;font-size:max(9px,1.25cqw);padding:.5em 2px}
+td{padding:.5cqw 2px;font-size:max(14px,2.7cqw);font-weight:300;vertical-align:middle}
+td.n{border-left:1px solid #ddd}
+td.lb div{background:#e6e6e6;border-radius:8px;margin:0 .4cqw;padding:.6cqw 2px;font-size:max(10px,1.6cqw)}
+td.lb small{display:block;font-size:.75em}
+td.price{font-size:max(18px,3.5cqw)}
+.ins{display:block;font-size:max(8px,.95cqw)}
+.pct{display:table;margin:0 auto;background:#ccc;color:#fff;border-radius:99px;padding:0 6px;font-size:max(8px,.85cqw)}
+@media (max-width:600px){
+.bar{border-radius:18px}
+.card{border-radius:18px}
+.in{grid-template-columns:22% 1fr;gap:2cqw;padding:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="bar"><span class="vat">Vat</span><span>*1.15%</span><span>ประกันอุบัติเหตุ</span><input id="q" type="search" placeholder="ใส่ชื่อรุ่น" aria-label="ค้นหาชื่อรุ่น"></div>
+<div id="status">กำลังโหลดข้อมูลราคา…</div>
+<main id="cards"></main>
+</div>
+<script>
+(function () {
+'use strict';
+/* ตั้งค่า: แก้ลิงก์ชีตและคอลัมน์ได้ที่นี่ */
+var URL_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRVzhwwWQrZkYvNrvMY2wmATJIT7rZ46SYhnDPtVYfTxEuzsou6cARs0cFYxHChkg/pub?gid=1436822294&single=true&output=csv';
+var PRICE = 'B', INS = 'D';
+var TERM = 10; // ตัวเลขที่แสดงหลังคำว่า "ผ่อน"
+var PLANS = [
+  { work: '3 เดือน - 1 ปี', pct: 0,  down: 'F',  inst: 'J'  },
+  { work: '1 - 4 ปี',       pct: 10, down: 'O',  inst: 'S'  },
+  { work: '4 ปีขึ้นไป',      pct: 15, down: 'X',  inst: 'AB' },
+  { work: '1 ปีขึ้นไป',      pct: 30, down: 'AG', inst: 'AK' }
+];
+
+function colIdx(L) { var n = 0; for (var i = 0; i < L.length; i++) n = n * 26 + (L.charCodeAt(i) - 64); return n - 1; }
+function parseCSV(text) {
+  var rows = [], row = [], cur = '', q = false;
+  for (var i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+    else if (c !== '\r') cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+function num(s) {
+  if (s == null) return null;
+  s = String(s).replace(/[,\s฿]/g, '');
+  return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null;
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function cleanKey(v) {
+  v = String(v || '').trim();
+  if (/^\d+\.0+$/.test(v)) v = v.replace(/\.0+$/, '');
+  return v.replace(/\.(jpe?g|png|webp)$/i, '');
+}
+function normColor(c) {
+  c = String(c || '').trim();
+  if (!c) return '';
+  if (/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c)) return c.charAt(0) === '#' ? c : '#' + c;
+  return (window.CSS && CSS.supports && CSS.supports('color', c)) ? c : '';
+}
+function splitName(name, key) {
+  var n = name.replace(/\s+/g, ' ').trim();
+  if (key === 'apple') n = n.replace(/^apple\s+/i, '');
+  var m = n.match(/^(.*?)\s*\(?\b(\d+\s*\/\s*\d+\s*(?:GB|TB)?(?:\s*GB)?|\d+(?:\.\d+)?\s*(?:GB|TB))\)?\s*$/i);
+  if (!m || !m[1]) return { title: n, spec: '' };
+  var spec = m[2].replace(/\s+/g, ' ').trim();
+  if (/^\d+\s*\/\s*\d+$/.test(spec)) spec += ' GB';
+  spec = spec.replace(/TB GB$/i, 'TB');
+  spec = spec.replace(/(\d)\s*(GB|TB)\b/gi, function (m, d, u) { return d + ' ' + u.toUpperCase(); }); // 256GB -> 256 GB
+  return { title: m[1].trim(), spec: spec };
+}
+
+function fmt(n) { return n == null || n === 0 ? '–' : Math.round(n).toLocaleString('en-US'); }
+function parse(csv) {
+  return parseCSV(csv).map(function (r) {
+    function at(c) { return num(r[colIdx(c)]); }
+    var name = (r[0] || '').replace(/\s+/g, ' ').trim(), price = at(PRICE);
+    if (!name || !(price > 0) || name.charAt(0) === '*' || !/[A-Za-z\u0E00-\u0E7F]/.test(name)) return null;
+    var colors = [];
+    for (var k = 0, c0 = colIdx('AY'); k < 5; k++) {
+      var hex = normColor(r[c0 + k * 2]), cn = (r[c0 + k * 2 + 1] || '').trim();
+      if (hex || cn) colors.push({ hex: hex, name: cn });
+    }
+    return { name: name, sp: splitName(name, 'android'), price: price, ins: at(INS), img: cleanKey(r[2]), colors: colors,
+      plans: PLANS.map(function (p) { return { down: at(p.down), inst: at(p.inst) }; }) };
+  }).filter(Boolean);
+}
+window.imgFail = function (el) {
+  var ext = ['jpg', 'png', 'webp'], i = +el.dataset.i + 1;
+  if (i < ext.length) { el.dataset.i = i; el.src = el.dataset.b + '.' + ext[i]; }
+  else el.outerHTML = '<div class="no">ไม่มีรูป</div>';
+};
+function card(x) {
+  var b = esc('images/android/' + encodeURIComponent(x.img || x.name.toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '-').replace(/^-+|-+$/g, '')));
+  return '<article class="card"><div class="in"><div class="ph"><img src="' + b + '.jpg" data-b="' + b + '" data-i="0" alt="' + esc(x.name) + '" loading="lazy" onerror="imgFail(this)"><div class="colors">' +
+    x.colors.map(function (c) { return '<span>' + (c.hex ? '<i style="background:' + esc(c.hex) + '"></i>' : '') + esc(c.name) + '</span>'; }).join('') +
+    '</div></div><div><h2>' + esc(x.sp.title) + (x.sp.spec ? ' <small>(' + esc(x.sp.spec) + ')</small>' : '') + '</h2><table>' +
+    '<thead><tr><th></th><th>อายุการทำงาน</th>' + PLANS.map(function (p) { return '<th>' + p.work + '</th>'; }).join('') + '</tr></thead><tbody><tr>' +
+    '<td class="price" rowspan="2">' + fmt(x.price) + (x.ins > 0 ? '<span class="ins">+ ประกันตัวเครื่อง ' + fmt(x.ins) + ' .–</span>' : '') + '</td><td class="lb"><div>เงินดาวน์</div></td>' +
+    x.plans.map(function (v, i) { return '<td class="n">' + fmt(v.down) + '<span class="pct">' + PLANS[i].pct + '%</span></td>'; }).join('') +
+    '</tr><tr><td class="lb"><div>ผ่อน ' + TERM + ' งวด<small>(บาท)</small></div></td>' +
+    x.plans.map(function (v) { return '<td class="n">' + fmt(v.inst) + '</td>'; }).join('') +
+    '</tr></tbody></table></div></div></article>';
+}
+var $ = function (id) { return document.getElementById(id); }, items = null;
+function render() {
+  if (!items) return;
+  var t = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  var list = items.filter(function (x) { return t.every(function (w) { return x.name.toLowerCase().indexOf(w) >= 0; }); });
+  $('cards').innerHTML = list.map(card).join('');
+  $('status').textContent = list.length ? '' : 'ไม่พบรุ่นที่ค้นหา';
+  $('status').hidden = !!list.length;
+}
+$('q').addEventListener('input', render);
+fetch(URL_CSV).then(function (r) { if (!r.ok) throw new Error(); return r.text(); }).then(function (t) {
+  items = parse(t); if (!items.length) throw new Error(); render();
+}).catch(function () { $('status').textContent = 'โหลดข้อมูลราคาไม่สำเร็จ กรุณารีเฟรชหน้า'; });
+})();
+</script>
+</body>
+</html>
