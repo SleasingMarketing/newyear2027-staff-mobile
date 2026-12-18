@@ -14,8 +14,8 @@ body{margin:0;font-family:Kanit,sans-serif;color:#4a4a4a;background:#fff;line-he
 .bar{position:sticky;top:8px;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#1f4694;border-radius:99px;padding:5px 14px;color:#fff}
 .bar span{border:1.5px solid #fff;border-radius:99px;padding:0 10px;font-size:14px}
 .bar .vat{background:#78b82a;border-color:#78b82a;padding:0 22px}
-.bar input{margin-left:auto;width:130px;border:1.5px solid #fff;border-radius:99px;background:transparent;color:#fff;font:14px Kanit,sans-serif;text-align:center;padding:2px 8px}
-.bar input::placeholder{color:#cbd5ee}
+.bar select{margin-left:auto;min-width:130px;border:1.5px solid #fff;border-radius:99px;background:transparent;color:#fff;font:14px Kanit,sans-serif;padding:2px 8px;cursor:pointer}
+.bar select option{color:#1f4694;background:#fff}
 #status{text-align:center;padding:40px 0}
 .card{container-type:inline-size;background:#e6e6e6;border-radius:36px;margin-top:14px}
 .in{display:grid;grid-template-columns:19% 1fr;gap:3cqw;padding:2.6cqw 3.5cqw}
@@ -24,8 +24,8 @@ body{margin:0;font-family:Kanit,sans-serif;color:#4a4a4a;background:#fff;line-he
 .colors{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .colors span{display:flex;align-items:center;gap:4px;background:#fff;border-radius:6px;padding:1px 6px;font-size:max(9px,.9cqw)}
 .colors i{width:1.1em;height:1.1em;border-radius:50%;border:1px solid #ddd}
-h2{margin:0 0 .6cqw;font-weight:400;font-size:max(16px,3.8cqw)}
-h2 small{font-size:.65em;font-weight:300;color:#888}
+h2{margin:0 0 .6cqw;font-weight:400;font-size:max(15px,2.4cqw)}
+h2 small{font-size:.65em;font-weight:300;color:#888;white-space:nowrap}
 table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #555;border-radius:1.8cqw;overflow:hidden;text-align:center}
 th{background:#555;color:#fff;font-weight:400;font-size:max(9px,1.25cqw);padding:.5em 2px}
 th:first-child{width:21%}
@@ -48,7 +48,7 @@ tbody tr:last-child td::before{bottom:6px}
   <img src="images/(new)Banner.jpg" alt="ผ่อนมือถือด้วยบัตรประชาชนใบเดียว ต้องมาที่..เอส ลีสซิ่ง ผ่อนนานสูงสุด 24 เดือน" onerror="this.closest('.hero').style.display='none'">
 </section>
 <div class="page">
-<div class="bar"><span class="vat">Vat</span><span id="rate"></span><span>ประกันอุบัติเหตุ</span><input id="q" type="search" placeholder="ใส่ชื่อรุ่น" aria-label="ค้นหาชื่อรุ่น"></div>
+<div class="bar"><span class="vat">Vat</span><span id="rate"></span><span>ประกันอุบัติเหตุ</span><select id="brand" aria-label="กรองตามแบรนด์"><option value="">ทุกแบรนด์</option></select></div>
 <div id="status">กำลังโหลดข้อมูล…</div>
 <main id="cards"></main>
 </div>
@@ -116,11 +116,11 @@ function parsePrice(csv){
 function parseStock(csv){
   var g={},rows=parseCSV(csv);
   rows.slice(1).forEach(function(r){
-    if(String(r[colIdx(S_STATUS)]||'').trim().toUpperCase()!=='IN STOCK')return;
     var key=norm([r[colIdx(S_BRAND)],r[colIdx(S_MODEL)],r[colIdx(S_CAP)]].join(' '));
     var color=String(r[colIdx(S_COLOR)]||'').trim();
     if(!key)return;
-    var o=g[key]||(g[key]={count:0,colors:{}});
+    var o=g[key]||(g[key]={count:0,colors:{},brand:String(r[colIdx(S_BRAND)]||'').trim()});   /* รุ่นที่มีในชีตสต็อก (สถานะใดก็ได้) จะแสดงเสมอ */
+    if(String(r[colIdx(S_STATUS)]||'').trim().toUpperCase()!=='IN STOCK')return;   /* นับเฉพาะ IN STOCK */
     o.count++;
     if(color)o.colors[color]=(o.colors[color]||0)+1;
   });
@@ -130,12 +130,12 @@ function build(prices,stock){
   var used={},items=[];
   prices.forEach(function(p){
     var s=stock[p.key];
-    if(!s||!s.count)return;
+    if(!s)return;
     used[p.key]=1;
     var cols=Object.keys(s.colors).map(function(n){return{name:n,hex:p.colors[n.toLowerCase()]||''}});
-    items.push({name:p.name,price:p.price,ins:p.ins,img:p.img,count:s.count,colors:cols});
+    items.push({name:p.name,brand:s.brand,price:p.price,ins:p.ins,img:p.img,count:s.count,colors:cols});
   });
-  Object.keys(stock).forEach(function(k){if(!used[k]&&stock[k].count&&window.console)console.warn('สต็อกที่ไม่พบราคา (ชื่อรุ่นไม่ตรง):',k,stock[k].count)});
+  Object.keys(stock).forEach(function(k){if(!used[k]&&window.console)console.warn('สต็อกที่ไม่พบราคา (ชื่อรุ่นไม่ตรง):',k,stock[k].count)});
   return items;
 }
 
@@ -156,18 +156,24 @@ function card(x){
 var $=function(id){return document.getElementById(id)}, items=null;
 function render(){
   if(!items)return;
-  var t=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
-  var list=items.filter(function(x){return t.every(function(w){return x.name.toLowerCase().indexOf(w)>=0})});
+  var b=$('brand').value;
+  var list=items.filter(function(x){return !b||x.brand.toLowerCase()===b});
   $('cards').innerHTML=list.map(card).join('');
   $('status').textContent=list.length?'':'ไม่พบรุ่นที่ค้นหา';
   $('status').hidden=!!list.length;
 }
 $('rate').textContent='*'+(Math.round(RATE*10000)/100)+'%';
-$('q').addEventListener('input',render);
+function fillBrands(){
+  var seen={},h='<option value="">ทุกแบรนด์</option>';
+  items.forEach(function(x){var k=x.brand.toLowerCase();if(k&&!seen[k]){seen[k]=1;h+='<option value="'+esc(k)+'">'+esc(x.brand)+'</option>'}});
+  $('brand').innerHTML=h;
+}
+$('brand').addEventListener('change',render);
 function get(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.text()})}
 Promise.all([get(URL_PRICE),get(URL_STOCK)]).then(function(res){
   items=build(parsePrice(res[0]),parseStock(res[1]));
   if(!items.length)throw new Error('empty');
+  fillBrands();
   render();
 }).catch(function(){$('status').textContent='โหลดข้อมูลไม่สำเร็จ กรุณารีเฟรชหน้า'});
 })();
