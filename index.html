@@ -38,7 +38,7 @@ td.price{font-size:max(18px,3.5cqw)}
 .ins{display:block;font-size:max(10px,1.4cqw);margin-top:.3cqw}
 .pct{display:table;margin:2px auto 0;background:#ccc;color:#fff;border-radius:99px;padding:0 8px;font-size:max(10px,1.3cqw);line-height:1.35}
 .pct.zero{background:#555}
-.note{margin:.8cqw 0 0;font-size:max(10px,1.5cqw);font-weight:300;color:#555}
+.note{margin:.8cqw 0 0;font-size:max(8px,1.5cqw);font-weight:300;color:#555}
 td.lb,td.n{position:relative}
 td.lb::before,td.n::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid #ddd}
 tbody tr:first-child td::before{top:6px}
@@ -165,7 +165,7 @@ function card(x){
     plans.map(function(v,i){return '<td class="n">'+fmt(v.down)+'<span class="pct'+(PLANS[i].pct===0?' zero':'')+'">'+(PLANS[i].pct===0?'*':'')+PLANS[i].pct+'%</span></td>'}).join('')+
     '</tr><tr><td class="lb"><div>ผ่อน '+TERM+' งวด<small>(บาท)</small></div></td>'+
     plans.map(function(v){return '<td class="n">'+fmt(v.inst)+'</td>'}).join('')+
-    '</tr></tbody></table><p class="lb">*กรณีดาวน์ 0% สำหรับพนักงานที่ได้รับการอนุมัติจาก คุณดวงใจ แก้วบุตตา เท่านั้น</p></div></div></article>';
+    '</tr></tbody></table><p class="note">*กรณีดาวน์ 0% สำหรับพนักงานที่ได้รับการอนุมัติจาก คุณดวงใจ แก้วบุตตา เท่านั้น</p></div></div></article>';
 }
 var $=function(id){return document.getElementById(id)}, items=null;
 function render(){
