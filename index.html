@@ -7,11 +7,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
+:root{--logoH:64px}
+.logobar{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #e3e3e3}
+.logobar .wrap{display:flex;align-items:center;height:64px;max-width:1190px;margin:0 auto;padding:0 clamp(12px,2.5vw,24px)}
+.logobar img{height:48px;width:auto;display:block}
 body{margin:0;font-family:Kanit,sans-serif;color:#4a4a4a;background:#fff;line-height:1.3}
 .page{padding:12px;max-width:1080px;margin:0 auto}
 .hero{max-width:1080px;margin:0 auto}
 .hero img{display:block;width:100%;height:auto}
-.bar{position:sticky;top:8px;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#1f4694;border-radius:99px;padding:5px 14px;color:#fff}
+.bar{position:sticky;top:calc(var(--logoH) + 8px);z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#1f4694;border-radius:99px;padding:5px 14px;color:#fff}
 .bar span{border:1.5px solid #fff;border-radius:99px;padding:0 10px;font-size:14px}
 .bar .vat{background:#78b82a;border-color:#78b82a;padding:0 22px}
 .bar select{margin-left:auto;min-width:130px;border:1.5px solid #fff;border-radius:99px;background:transparent;color:#fff;font:14px Kanit,sans-serif;padding:2px 8px;cursor:pointer}
@@ -38,15 +42,18 @@ td.price{font-size:max(18px,3.5cqw)}
 .ins{display:block;font-size:max(10px,1.4cqw);margin-top:.3cqw}
 .pct{display:table;margin:2px auto 0;background:#ccc;color:#fff;border-radius:99px;padding:0 8px;font-size:max(10px,1.3cqw);line-height:1.35}
 .pct.zero{background:#555}
-.note{margin:.8cqw 0 0;font-size:max(8px,1.5cqw);font-weight:300;color:#555}
+.note{margin:.8cqw 0 0;font-size:max(10px,1.5cqw);font-weight:300;color:#555}
 td.lb,td.n{position:relative}
 td.lb::before,td.n::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid #ddd}
 tbody tr:first-child td::before{top:6px}
 tbody tr:last-child td::before{bottom:6px}
-@media (max-width:600px){.bar{border-radius:18px}.card{border-radius:18px}.in{grid-template-columns:17% 1fr;gap:2cqw;padding:8px}}
+@media (max-width:600px){:root{--logoH:52px}.logobar .wrap{height:52px}.logobar img{height:38px}.bar{border-radius:18px}.card{border-radius:18px}.in{grid-template-columns:17% 1fr;gap:2cqw;padding:8px}}
 </style>
 </head>
 <body>
+<header class="logobar" id="logobar"><div class="wrap">
+  <img src="images/Logo.png" alt="ศรีสวัสดิ์ LEASING" onerror="this.closest('.logobar').style.display='none';document.documentElement.style.setProperty('--logoH','0px')">
+</div></header>
 <section class="hero" aria-label="โปรโมชั่น">
   <img src="images/(new)Banner.jpg" alt="ผ่อนมือถือด้วยบัตรประชาชนใบเดียว ต้องมาที่..เอส ลีสซิ่ง ผ่อนนานสูงสุด 24 เดือน" onerror="this.closest('.hero').style.display='none'">
 </section>
@@ -165,7 +172,7 @@ function card(x){
     plans.map(function(v,i){return '<td class="n">'+fmt(v.down)+'<span class="pct'+(PLANS[i].pct===0?' zero':'')+'">'+(PLANS[i].pct===0?'*':'')+PLANS[i].pct+'%</span></td>'}).join('')+
     '</tr><tr><td class="lb"><div>ผ่อน '+TERM+' งวด<small>(บาท)</small></div></td>'+
     plans.map(function(v){return '<td class="n">'+fmt(v.inst)+'</td>'}).join('')+
-    '</tr></tbody></table><p class="note">*กรณีดาวน์ 0% สำหรับพนักงานที่ได้รับการอนุมัติจาก คุณดวงใจ แก้วบุตตา เท่านั้น</p></div></div></article>';
+    '</tr></tbody></table><p class="note">*กรณีดาวน์ 0% สำหรับพนักงานที่ได้รับการอนุมัติจาก คุณดวงใจ แก้วบุตตา เท่านั้นครับ</p></div></div></article>';
 }
 var $=function(id){return document.getElementById(id)}, items=null;
 function render(){
