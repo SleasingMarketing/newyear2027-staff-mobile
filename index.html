@@ -9,6 +9,8 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Kanit,sans-serif;color:#4a4a4a;background:#fff;line-height:1.3}
 .page{padding:12px;max-width:1080px;margin:0 auto}
+.hero{max-width:1080px;margin:0 auto}
+.hero img{display:block;width:100%;height:auto}
 .bar{position:sticky;top:8px;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#1f4694;border-radius:99px;padding:5px 14px;color:#fff}
 .bar span{border:1.5px solid #fff;border-radius:99px;padding:0 10px;font-size:14px}
 .bar .vat{background:#78b82a;border-color:#78b82a;padding:0 22px}
@@ -42,6 +44,9 @@ tbody tr:last-child td::before{bottom:6px}
 </style>
 </head>
 <body>
+<section class="hero" aria-label="โปรโมชั่น">
+  <img src="images/(new)Banner.jpg" alt="ผ่อนมือถือด้วยบัตรประชาชนใบเดียว ต้องมาที่..เอส ลีสซิ่ง ผ่อนนานสูงสุด 24 เดือน" onerror="this.closest('.hero').style.display='none'">
+</section>
 <div class="page">
 <div class="bar"><span class="vat">Vat</span><span id="rate"></span><span>ประกันอุบัติเหตุ</span><input id="q" type="search" placeholder="ใส่ชื่อรุ่น" aria-label="ค้นหาชื่อรุ่น"></div>
 <div id="status">กำลังโหลดข้อมูล…</div>
