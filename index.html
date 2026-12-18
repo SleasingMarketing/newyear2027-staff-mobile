@@ -36,7 +36,8 @@ td.lb div{display:flex;flex-direction:column;justify-content:center;align-items:
 td.lb small{display:block;font-size:.75em}
 td.price{font-size:max(18px,3.5cqw)}
 .ins{display:block;font-size:max(8px,.95cqw)}
-.pct{display:table;margin:0 auto;background:#ccc;color:#fff;border-radius:99px;padding:0 6px;font-size:max(8px,.85cqw)}
+.pct{display:table;margin:2px auto 0;background:#ccc;color:#fff;border-radius:99px;padding:0 8px;font-size:max(10px,1.3cqw);line-height:1.35}
+.pct.zero{background:#555}
 td.lb,td.n{position:relative}
 td.lb::before,td.n::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid #ddd}
 tbody tr:first-child td::before{top:6px}
@@ -160,7 +161,7 @@ function card(x){
     '</div></div><div><h2>'+esc(x.name)+' <small>(คงเหลือ '+x.count+' เครื่อง)</small></h2><table>'+
     '<thead><tr><th></th><th>อายุการทำงาน</th>'+PLANS.map(function(p){return '<th>'+p.work+'</th>'}).join('')+'</tr></thead><tbody><tr>'+
     '<td class="price" rowspan="2">'+fmt(x.price)+(ins>0?'<span class="ins">+ ประกันตัวเครื่อง '+fmt(ins)+' .–</span>':'')+'</td><td class="lb"><div>เงินดาวน์</div></td>'+
-    plans.map(function(v,i){return '<td class="n">'+fmt(v.down)+'<span class="pct">'+PLANS[i].pct+'%</span></td>'}).join('')+
+    plans.map(function(v,i){return '<td class="n">'+fmt(v.down)+'<span class="pct'+(PLANS[i].pct===0?' zero':'')+'">'+(PLANS[i].pct===0?'**':'')+PLANS[i].pct+'%</span></td>'}).join('')+
     '</tr><tr><td class="lb"><div>ผ่อน '+TERM+' งวด<small>(บาท)</small></div></td>'+
     plans.map(function(v){return '<td class="n">'+fmt(v.inst)+'</td>'}).join('')+
     '</tr></tbody></table></div></div></article>';
