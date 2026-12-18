@@ -165,7 +165,7 @@ function card(x){
     plans.map(function(v,i){return '<td class="n">'+fmt(v.down)+'<span class="pct'+(PLANS[i].pct===0?' zero':'')+'">'+(PLANS[i].pct===0?'*':'')+PLANS[i].pct+'%</span></td>'}).join('')+
     '</tr><tr><td class="lb"><div>ผ่อน '+TERM+' งวด<small>(บาท)</small></div></td>'+
     plans.map(function(v){return '<td class="n">'+fmt(v.inst)+'</td>'}).join('')+
-    '</tr></tbody></table><p class="note">*กรณีดาวน์ 0% สำหรับพนักงานที่ได้รับการอนุมัติจาก คุณดวงใจ แก้วบุตตา เท่านั้น</p></div></div></article>';
+    '</tr></tbody></table><p class="lb">*กรณีดาวน์ 0% สำหรับพนักงานที่ได้รับการอนุมัติจาก คุณดวงใจ แก้วบุตตา เท่านั้น</p></div></div></article>';
 }
 var $=function(id){return document.getElementById(id)}, items=null;
 function render(){
