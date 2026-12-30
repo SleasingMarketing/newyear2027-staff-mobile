@@ -166,13 +166,13 @@ function card(x){
   var b=esc('images/android/'+encodeURIComponent(x.img||x.name.toLowerCase().replace(/[^a-z0-9ก-๙]+/g,'-').replace(/^-+|-+$/g,'')));
   return '<article class="card"><div class="in"><div class="ph"><img src="'+b+'.jpg" data-b="'+b+'" data-i="0" alt="'+esc(x.name)+'" loading="lazy" onerror="imgFail(this)"><div class="colors">'+
     x.colors.map(function(c){return '<button type="button" data-s="'+esc(slug(c.name))+'" data-main="'+b+'">'+(c.hex?'<i style="background:'+esc(c.hex)+'"></i>':'')+esc(c.name)+'</button>'}).join('')+
-    '</div></div><div><h2>'+esc(x.name)+' <small>(คงเหลือ '+x.count+' เครื่อง)</small></h2><table>'+
+    '</div></div><div><h3>'+esc(x.name)+' <small>(คงเหลือ '+x.count+' เครื่อง)</small></h3><table>'+
     '<thead><tr><th></th><th>อายุการทำงาน</th>'+PLANS.map(function(p){return '<th>'+p.work+'</th>'}).join('')+'</tr></thead><tbody><tr>'+
     '<td class="price" rowspan="2">'+fmt(x.price)+(ins>0?'<span class="ins">+ ประกันตัวเครื่อง '+fmt(ins)+' .–</span>':'')+'</td><td class="lb"><div>เงินดาวน์</div></td>'+
     plans.map(function(v,i){return '<td class="n">'+fmt(v.down)+'<span class="pct'+(PLANS[i].pct===0?' zero':'')+'">'+(PLANS[i].pct===0?'*':'')+PLANS[i].pct+'%</span></td>'}).join('')+
     '</tr><tr><td class="lb"><div>ผ่อน '+TERM+' งวด<small>(บาท)</small></div></td>'+
     plans.map(function(v){return '<td class="n">'+fmt(v.inst)+'</td>'}).join('')+
-    '</tr></tbody></table><p class="note">*กรณีดาวน์ 0% สำหรับพนักงานที่ได้รับการอนุมัติจาก คุณดวงใจ แก้วบุตตา เท่านั้นครับ</p></div></div></article>';
+    '</tr></tbody></table><p class="note">*กรณีดาวน์ 0% สำหรับพนักงานที่ได้รับการอนุมัติจาก คุณดวงใจ แก้วบุตตา เท่านั้น</p></div></div></article>';
 }
 var $=function(id){return document.getElementById(id)}, items=null;
 function render(){
