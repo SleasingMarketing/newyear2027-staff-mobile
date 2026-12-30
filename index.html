@@ -25,6 +25,12 @@ body{margin:0;font-family:Kanit,sans-serif;color:#4a4a4a;background:#fff;line-he
 .in{display:grid;grid-template-columns:14% 1fr;gap:3cqw;padding:2cqw 3.5cqw;align-items:start}
 .ph img,.ph .no{width:100%;aspect-ratio:3/4;object-fit:contain}
 .ph .no{display:grid;place-items:center;font-size:12px;color:#888}
+.pic{position:relative}
+.pic.mc img{cursor:pointer}
+.arr{display:none;position:absolute;top:50%;transform:translateY(-50%);width:max(18px,2.3cqw);height:max(18px,2.3cqw);border:0;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 1px 4px rgba(0,0,0,.3);color:#1f4694;font:700 max(14px,2cqw)/1 Kanit,sans-serif;padding:0 0 .15em;cursor:pointer;align-items:center;justify-content:center}
+.arr.l{left:2px}
+.arr.r{right:2px}
+.pic.show .arr{display:flex}
 .colors{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
 .colors button{display:flex;align-items:center;gap:4px;background:#fff;border:0;border-radius:6px;padding:1px 6px;font:inherit;color:inherit;font-size:max(9px,.9cqw);cursor:pointer}
 .colors button.on{outline:2px solid #1f4694}
@@ -164,7 +170,9 @@ function slug(n){return String(n||'').toLowerCase().replace(/[^a-z0-9ก-๙]/g,
 function card(x){
   var ins=x.ins||0, plans=PLANS.map(function(p){return calc(x.price,ins,p.pct)});
   var b=esc('images/android/'+encodeURIComponent(x.img||x.name.toLowerCase().replace(/[^a-z0-9ก-๙]+/g,'-').replace(/^-+|-+$/g,'')));
-  return '<article class="card"><div class="in"><div class="ph"><img src="'+b+'.jpg" data-b="'+b+'" data-i="0" alt="'+esc(x.name)+'" loading="lazy" onerror="imgFail(this)"><div class="colors">'+
+  var mc=x.colors.length>1;
+  return '<article class="card"><div class="in"><div class="ph"><div class="pic'+(mc?' mc':'')+'"><img src="'+b+'.jpg" data-b="'+b+'" data-i="0" alt="'+esc(x.name)+'" loading="lazy" onerror="imgFail(this)">'+
+    (mc?'<button type="button" class="arr l" aria-label="สีก่อนหน้า">&#8249;</button><button type="button" class="arr r" aria-label="สีถัดไป">&#8250;</button>':'')+'</div><div class="colors">'+
     x.colors.map(function(c){return '<button type="button" data-s="'+esc(slug(c.name))+'" data-main="'+b+'">'+(c.hex?'<i style="background:'+esc(c.hex)+'"></i>':'')+esc(c.name)+'</button>'}).join('')+
     '</div></div><div><h2>'+esc(x.name)+' <small>(คงเหลือ '+x.count+' เครื่อง)</small></h2><table>'+
     '<thead><tr><th></th><th>อายุการทำงาน</th>'+PLANS.map(function(p){return '<th>'+p.work+'</th>'}).join('')+'</tr></thead><tbody><tr>'+
@@ -190,18 +198,31 @@ function fillBrands(){
   $('brand').innerHTML=h;
 }
 $('brand').addEventListener('change',render);
-/* กดชิปสี -> สลับรูปเป็น  รหัสรูป-ชื่อสี  (กดซ้ำ = กลับรูปหลัก) */
-$('cards').addEventListener('click',function(e){
-  var btn=e.target.closest&&e.target.closest('.colors button');
-  if(!btn)return;
-  var ph=btn.closest('.ph'),img=ph&&ph.querySelector('img');
-  if(!img)return;
-  var main=btn.dataset.main,was=btn.classList.contains('on');
-  ph.querySelectorAll('.colors button.on').forEach(function(b){b.classList.remove('on')});
-  img.dataset.i=0;
-  if(was||!btn.dataset.s){img.dataset.fb='';img.dataset.b=main}
-  else{btn.classList.add('on');img.dataset.fb=main;img.dataset.b=main+'-'+btn.dataset.s}
+/* เปลี่ยนสี: idx = ลำดับชิปสี (-1 = รูปหลัก)  ชื่อไฟล์ = รหัสรูป-ชื่อสี  */
+function setColor(ph,idx){
+  var btns=ph.querySelectorAll('.colors button'),img=ph.querySelector('img');
+  if(!img||!btns.length)return;
+  var main=btns[0].dataset.main,btn=idx>=0?btns[idx]:null;
+  btns.forEach(function(b){b.classList.remove('on')});
+  ph.dataset.ci=-1;img.dataset.i=0;
+  if(!btn||!btn.dataset.s){img.dataset.fb='';img.dataset.b=main}
+  else{btn.classList.add('on');ph.dataset.ci=idx;img.dataset.fb=main;img.dataset.b=main+'-'+btn.dataset.s}
   img.src=img.dataset.b+'.jpg';
+}
+$('cards').addEventListener('click',function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  var arr=t.closest('.arr');
+  if(arr){ /* ลูกศรซ้าย/ขวา -> สีก่อนหน้า/ถัดไป (วนรอบ) */
+    var ph=arr.closest('.ph'),n=ph.querySelectorAll('.colors button').length,ci=ph.dataset.ci==null?-1:+ph.dataset.ci;
+    if(n)setColor(ph,arr.classList.contains('r')?(ci<0?0:(ci+1)%n):(ci<=0?n-1:ci-1));
+    return;
+  }
+  var pic=t.closest('.pic');
+  if(pic&&pic.classList.contains('mc')){pic.classList.toggle('show');return}   /* กดรูป -> แสดง/ซ่อนลูกศร */
+  var btn=t.closest('.colors button');   /* กดชิปสี (กดซ้ำ = กลับรูปหลัก) */
+  if(!btn)return;
+  var ph2=btn.closest('.ph'),btns=Array.prototype.slice.call(ph2.querySelectorAll('.colors button'));
+  setColor(ph2,btn.classList.contains('on')?-1:btns.indexOf(btn));
 });
 function get(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.text()})}
 Promise.all([get(URL_PRICE),get(URL_STOCK)]).then(function(res){
