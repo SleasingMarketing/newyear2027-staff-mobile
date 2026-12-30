@@ -171,10 +171,10 @@ function slug(n){return String(n||'').toLowerCase().replace(/[^a-z0-9ก-๙]/g,
 function card(x){
   var ins=x.ins||0, plans=PLANS.map(function(p){return calc(x.price,ins,p.pct)});
   var b=esc('images/android/'+encodeURIComponent(x.img||x.name.toLowerCase().replace(/[^a-z0-9ก-๙]+/g,'-').replace(/^-+|-+$/g,'')));
-  var mc=x.colors.length>1;
-  return '<article class="card"><div class="in"><div class="ph"><div class="pic'+(mc?' mc':'')+'"><img src="'+b+'.jpg" data-b="'+b+'" data-i="0" alt="'+esc(x.name)+'" loading="lazy" onerror="imgFail(this)">'+
+  var mc=x.colors.length>1, fc=x.colors.length?slug(x.colors[0].name):'', first=fc?b+'-'+fc:b;   /* รูปเริ่มต้น = สีแรก */
+  return '<article class="card"><div class="in"><div class="ph"'+(fc?' data-ci="0"':'')+'><div class="pic'+(mc?' mc':'')+'"><img src="'+first+'.jpg" data-b="'+first+'" data-i="0"'+(fc?' data-fb="'+b+'"':'')+' alt="'+esc(x.name)+'" loading="lazy" onerror="imgFail(this)">'+
     (mc?'<button type="button" class="arr l" aria-label="สีก่อนหน้า"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="arr r" aria-label="สีถัดไป"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':'')+'</div><div class="colors">'+
-    x.colors.map(function(c){return '<button type="button" data-s="'+esc(slug(c.name))+'" data-main="'+b+'">'+(c.hex?'<i style="background:'+esc(c.hex)+'"></i>':'')+esc(c.name)+'</button>'}).join('')+
+    x.colors.map(function(c,i){return '<button type="button"'+(i===0&&fc?' class="on"':'')+' data-s="'+esc(slug(c.name))+'" data-main="'+b+'">'+(c.hex?'<i style="background:'+esc(c.hex)+'"></i>':'')+esc(c.name)+'</button>'}).join('')+
     '</div></div><div><h2>'+esc(x.name)+' <small>(คงเหลือ '+x.count+' เครื่อง)</small></h2><table>'+
     '<thead><tr><th></th><th>อายุการทำงาน</th>'+PLANS.map(function(p){return '<th>'+p.work+'</th>'}).join('')+'</tr></thead><tbody><tr>'+
     '<td class="price" rowspan="2">'+fmt(x.price)+(ins>0?'<span class="ins">+ ประกันตัวเครื่อง '+fmt(ins)+' .–</span>':'')+'</td><td class="lb"><div>เงินดาวน์</div></td>'+
