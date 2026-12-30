@@ -16,10 +16,17 @@ body{margin:0;font-family:Kanit,sans-serif;color:#4a4a4a;background:#fff;line-he
 .hero{max-width:1080px;margin:0 auto}
 .hero img{display:block;width:100%;height:auto}
 .bar{position:sticky;top:calc(var(--logoH) + 8px);z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#1f4694;border-radius:99px;padding:5px 14px;color:#fff}
-.bar span{border:1.5px solid #fff;border-radius:99px;padding:0 10px;font-size:14px}
+.bar{--pill:28px}
+.bar>span{display:inline-flex;align-items:center;height:var(--pill);border:1.5px solid #fff;border-radius:99px;padding:0 10px;font-size:14px}
 .bar .vat{background:#78b82a;border-color:#78b82a;padding:0 22px}
-.bar select{margin-left:auto;min-width:130px;border:1.5px solid #fff;border-radius:99px;background:transparent;color:#fff;font:14px Kanit,sans-serif;padding:2px 8px;cursor:pointer}
-.bar select option{color:#1f4694;background:#fff}
+.dd{position:relative;margin-left:auto}
+.dd-btn{display:inline-flex;align-items:center;gap:8px;height:var(--pill);min-width:130px;justify-content:space-between;border:1.5px solid #fff;border-radius:99px;background:transparent;color:#fff;font:14px Kanit,sans-serif;padding:0 14px 0 16px;cursor:pointer}
+.dd-btn .chev{width:14px;height:14px;flex:none;transition:transform .15s}
+.dd-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.dd-list{position:absolute;right:0;top:calc(100% + 8px);z-index:20;min-width:100%;width:max-content;max-width:80vw;margin:0;padding:6px;list-style:none;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(20,40,100,.22);color:#4a4a4a;font:14px Kanit,sans-serif}
+.dd-list li{padding:8px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.dd-list li:hover,.dd-list li:focus{background:#eceefc;outline:0}
+.dd-list li.on{color:#1f4694;font-weight:500}
 #status{text-align:center;padding:40px 0}
 .card{container-type:inline-size;background:#e6e6e6;border-radius:36px;margin-top:14px}
 .in{display:grid;grid-template-columns:14% 1fr;gap:3cqw;padding:2cqw 3.5cqw;align-items:start}
@@ -54,7 +61,7 @@ td.lb,td.n{position:relative}
 td.lb::before,td.n::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid #ddd}
 tbody tr:first-child td::before{top:6px}
 tbody tr:last-child td::before{bottom:6px}
-@media (max-width:600px){:root{--logoH:52px}.logobar .wrap{height:52px}.logobar img{height:38px}.bar{border-radius:18px}.card{border-radius:18px}.in{grid-template-columns:17% 1fr;gap:2cqw;padding:8px}}
+@media (max-width:600px){:root{--logoH:52px}.logobar .wrap{height:52px}.logobar img{height:38px}.bar{border-radius:18px}.dd-btn{min-width:0}.card{border-radius:18px}.in{grid-template-columns:17% 1fr;gap:2cqw;padding:8px}}
 </style>
 </head>
 <body>
@@ -65,7 +72,7 @@ tbody tr:last-child td::before{bottom:6px}
   <img src="images/(new)Banner.jpg" alt="ผ่อนมือถือด้วยบัตรประชาชนใบเดียว ต้องมาที่..เอส ลีสซิ่ง ผ่อนนานสูงสุด 24 เดือน" onerror="this.closest('.hero').style.display='none'">
 </section>
 <div class="page">
-<div class="bar"><span class="vat">Vat</span><span id="rate"></span><span>ประกันอุบัติเหตุ</span><select id="brand" aria-label="กรองตามแบรนด์"><option value="">ทุกแบรนด์</option></select></div>
+<div class="bar"><span class="vat">Vat</span><span id="rate"></span><span>ประกันอุบัติเหตุ</span><div class="dd" id="dd"><button type="button" class="dd-btn" id="ddbtn" aria-haspopup="listbox" aria-expanded="false" aria-label="กรองตามแบรนด์"><span id="ddlabel">ทุกแบรนด์</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul class="dd-list" id="brand" role="listbox" hidden></ul></div></div>
 <div id="status">กำลังโหลดข้อมูล…</div>
 <main id="cards"></main>
 </div>
@@ -183,10 +190,10 @@ function card(x){
     plans.map(function(v){return '<td class="n">'+fmt(v.inst)+'</td>'}).join('')+
     '</tr></tbody></table><p class="note">*กรณีดาวน์ 0% สำหรับพนักงานที่ได้รับการอนุมัติจาก คุณดวงใจ แก้วบุตตา เท่านั้น</p></div></div></article>';
 }
-var $=function(id){return document.getElementById(id)}, items=null;
+var $=function(id){return document.getElementById(id)}, items=null, brandVal='';
 function render(){
   if(!items)return;
-  var b=$('brand').value;
+  var b=brandVal;
   var list=items.filter(function(x){return !b||x.brand.toLowerCase()===b});
   $('cards').innerHTML=list.map(card).join('');
   $('status').textContent=list.length?'':'ไม่พบรุ่นที่ค้นหา';
@@ -194,11 +201,30 @@ function render(){
 }
 $('rate').textContent='*'+(Math.round(RATE*10000)/100)+'%';
 function fillBrands(){
-  var seen={},h='<option value="">ทุกแบรนด์</option>';
-  items.forEach(function(x){var k=x.brand.toLowerCase();if(k&&!seen[k]){seen[k]=1;h+='<option value="'+esc(k)+'">'+esc(x.brand)+'</option>'}});
-  $('brand').innerHTML=h;
+  var seen={},h='<li role="option" tabindex="-1" class="on" aria-selected="true" data-v="">ทุกแบรนด์</li>';
+  items.forEach(function(x){var k=x.brand.toLowerCase();if(k&&!seen[k]){seen[k]=1;h+='<li role="option" tabindex="-1" aria-selected="false" data-v="'+esc(k)+'">'+esc(x.brand)+'</li>'}});
+  $('brand').innerHTML=h;brandVal='';$('ddlabel').textContent='ทุกแบรนด์';
 }
-$('brand').addEventListener('change',render);
+/* dropdown แบรนด์ (ทำเอง เพื่อจัดสไตล์รายการได้) */
+function ddOpen(o){
+  $('ddbtn').setAttribute('aria-expanded',o?'true':'false');$('brand').hidden=!o;
+  if(o){var cur=$('brand').querySelector('.on');if(cur)cur.focus()}
+}
+function ddPick(li){
+  brandVal=li.dataset.v;$('ddlabel').textContent=li.textContent;
+  Array.prototype.forEach.call($('brand').children,function(c){var on=c===li;c.classList.toggle('on',on);c.setAttribute('aria-selected',on?'true':'false')});
+  ddOpen(false);$('ddbtn').focus();render();
+}
+$('ddbtn').addEventListener('click',function(){ddOpen($('brand').hidden)});
+$('brand').addEventListener('click',function(e){var li=e.target.closest&&e.target.closest('li');if(li)ddPick(li)});
+$('brand').addEventListener('keydown',function(e){
+  var li=e.target.closest&&e.target.closest('li');if(!li)return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();ddPick(li)}
+  else if(e.key==='ArrowDown'){e.preventDefault();if(li.nextElementSibling)li.nextElementSibling.focus()}
+  else if(e.key==='ArrowUp'){e.preventDefault();if(li.previousElementSibling)li.previousElementSibling.focus()}
+});
+document.addEventListener('click',function(e){if(!$('dd').contains(e.target))ddOpen(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('brand').hidden){ddOpen(false);$('ddbtn').focus()}});
 /* เปลี่ยนสี: idx = ลำดับชิปสี (-1 = รูปหลัก)  ชื่อไฟล์ = รหัสรูป-ชื่อสี  */
 function setColor(ph,idx){
   var btns=ph.querySelectorAll('.colors button'),img=ph.querySelector('img');
